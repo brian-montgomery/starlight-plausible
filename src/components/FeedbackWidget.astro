@@ -1,0 +1,129 @@
+---
+import Footer from "@astrojs/starlight/components/Footer.astro";
+import Smile from "./smile.svg";
+import Frown from "./frown.svg";
+---
+
+<feedback-widget>
+  <fieldset class="text-center" data-message="Thank you for your feedback! ❤️">
+    <p>Was this page helpful?</p>
+    <div class="buttons">
+      <button type="button" aria-label="Yes" data-response="yes">
+        <Smile />
+      </button>
+      <button type="button" aria-label="No" data-response="no">
+        <Frown />
+      </button>
+    </div>
+  </fieldset>
+</feedback-widget>
+
+<Footer />
+
+<style>
+  @layer components {
+    fieldset {
+      padding: 3rem 0 0;
+      margin-top: 3rem;
+      border-top: 1px solid var(--sl-color-gray-5);
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+      text-align: center;
+    }
+
+    p {
+      display: block;
+      font-size: var(--sl-text-h5);
+      font-weight: bold;
+      text-align: center;
+      margin: 0 0 0.75rem;
+    }
+
+    fieldset :global(.message) {
+      display: block;
+      height: 24px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    button {
+      appearance: none;
+      color: #666;
+      border: 0;
+      padding: 0;
+      background: 0;
+      line-height: 0;
+      font-size: 24px;
+    }
+
+    button:hover {
+      color: var(--sl-color-text-accent);
+    }
+
+    button:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    button svg :global(path) {
+      fill: currentColor;
+    }
+  }
+</style>
+<script>
+  declare global {
+    interface Window {
+      plausible:
+        | ((event: string, options?: object) => void)
+        | { q: unknown[] }
+        | undefined;
+    }
+  }
+
+  class FeedbackWidget extends HTMLElement {
+    submitFeedback(response: string) {
+      const fieldset = this.querySelector("fieldset");
+      const buttons = this.querySelector(".buttons");
+
+      fieldset?.setAttribute("disabled", "true");
+
+      const plausible =
+        typeof window.plausible === "function"
+          ? window.plausible
+          : function (...args: unknown[]) {
+              ((window.plausible as { q: unknown[] }).q =
+                (window.plausible as { q: unknown[] }).q || []).push(...args);
+            };
+
+      if (plausible) {
+        plausible(`Feedback: ${response}`);
+      }
+
+      const message = document.createElement("span");
+      message.classList.add("message");
+      message.innerText = fieldset?.dataset.message || "";
+
+      buttons?.replaceWith(message);
+    }
+
+    connectedCallback() {
+      this.addEventListener("click", (e) => {
+        const button =
+          e.target instanceof Element ? e.target.closest("button") : null;
+        if (button && button.dataset.response) {
+          this.submitFeedback(button.dataset.response as string);
+        }
+      });
+    }
+  }
+  customElements.define("feedback-widget", FeedbackWidget);
+</script>

@@ -1,0 +1,59 @@
+---
+import StarlightSearch from "@astrojs/starlight/components/Search.astro";
+---
+
+<search-tracking>
+  <StarlightSearch />
+</search-tracking>
+<style>
+  @layer components {
+    search-tracking {
+      width: 100%;
+    }
+  }
+</style>
+<script>
+  declare global {
+    interface Window {
+      plausible:
+        | ((event: string, options?: object) => void)
+        | { q: unknown[] }
+        | undefined;
+    }
+  }
+
+  class SearchTracking extends HTMLElement {
+    track(query: string) {
+      const plausible =
+        typeof window.plausible === "function"
+          ? window.plausible
+          : function (...args: unknown[]) {
+              ((window.plausible as { q: unknown[] }).q =
+                (window.plausible as { q: unknown[] }).q || []).push(...args);
+            };
+
+      if (plausible) {
+        plausible("Search", { props: { search_term: query } });
+      }
+    }
+
+    connectedCallback() {
+      document.addEventListener(
+        "blur",
+        (e) => {
+          const search = document.querySelector("#starlight__search");
+
+          if (
+            e.target instanceof Element &&
+            search?.contains(e.target) &&
+            e.target.matches("input")
+          ) {
+            this.track((e.target as HTMLInputElement).value);
+          }
+        },
+        { capture: true },
+      );
+    }
+  }
+  customElements.define("search-tracking", SearchTracking);
+</script>

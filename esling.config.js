@@ -1,0 +1,26 @@
+import pluginJs from "@eslint/js";
+import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
+import importPlugin from "eslint-plugin-import";
+import tseslint from "typescript-eslint";
+import eslintPluginAstro from "eslint-plugin-astro";
+
+export default [
+  {
+    ignores: ["**/dist", "**/node_modules/**"],
+  },
+  { files: ["**/*.{js,mjs,cjs,ts}"] },
+  {
+    plugins: {
+      import: importPlugin,
+    },
+    rules: {
+      "import/export": "error",
+      "import/no-duplicates": "warn",
+      "import/order": "error",
+    },
+  },
+  pluginJs.configs.recommended,
+  eslintPluginPrettierRecommended,
+  ...tseslint.configs.recommended,
+  ...eslintPluginAstro.configs.recommended,
+];

@@ -1,0 +1,14 @@
+#!/bin/bash
+
+set -e
+
+# Clean dist directory
+rm -rf dist
+
+# Compile TypeScript
+tsc
+
+# Copy Astro components
+cp -r src/components dist
+
+echo "✅ Build complete!"
