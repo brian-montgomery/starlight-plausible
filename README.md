@@ -1,5 +1,7 @@
 # starlight-plausible
 
+[![Pull request checks](https://github.com/jakebellacera/starlight-plausible/actions/workflows/pull-request.yaml/badge.svg)](https://github.com/jakebellacera/starlight-plausible/actions/workflows/pull-request.yaml)
+
 [Plausible](https://plausible.io/) plugin for [Astro Starlight](https://starlight.astro.build/).
 
 ## Installation
