@@ -1,6 +1,6 @@
 {
   "name": "starlight-plausible",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Plausible plugin for Astro Starlight",
   "types": "./dist/index.d.ts",
   "exports": {
