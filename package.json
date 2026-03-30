@@ -25,8 +25,8 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "astro": "^5.0.0",
-    "@astrojs/starlight": "^0.36.0"
+    "astro": "^5.0.0 || ^6.0.0",
+    "@astrojs/starlight": ">=0.36.0 <1.0.0"
   },
   "author": "Jake Bellacera",
   "license": "MIT",
